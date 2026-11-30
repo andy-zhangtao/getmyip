@@ -1,0 +1,123 @@
+import { useCallback, useEffect, useState } from "react"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+} from "@/components/ui/card"
+import { IpFamilyRow } from "@/components/IpFamilyRow"
+import {
+  type IpFamily,
+  type IpLookupResult,
+  lookupPublicIps,
+} from "@/lib/ip"
+import { InfoIcon, RefreshCwIcon } from "lucide-react"
+
+type FamilyState = "loading" | IpLookupResult
+
+type IpState = {
+  ipv4: FamilyState
+  ipv6: FamilyState
+}
+
+const initialState: IpState = {
+  ipv4: "loading",
+  ipv6: "loading",
+}
+
+export default function App() {
+  const [state, setState] = useState<IpState>(initialState)
+  const [refreshing, setRefreshing] = useState(false)
+
+  const loadAll = useCallback(async () => {
+    setRefreshing(true)
+    setState(initialState)
+    try {
+      const result = await lookupPublicIps()
+      setState(result)
+    } finally {
+      setRefreshing(false)
+    }
+  }, [])
+
+  const loadOne = useCallback(async (family: IpFamily) => {
+    setState((prev) => ({ ...prev, [family]: "loading" }))
+    const result = await lookupPublicIps()
+    setState((prev) => ({ ...prev, [family]: result[family] }))
+  }, [])
+
+  useEffect(() => {
+    void loadAll()
+  }, [loadAll])
+
+  return (
+    <div className="relative min-h-svh overflow-hidden bg-background">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--color-neutral-200)_0%,_transparent_55%),linear-gradient(180deg,_var(--color-neutral-50),_var(--background))]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"
+      />
+
+      <main className="relative mx-auto flex min-h-svh w-full max-w-xl flex-col justify-center px-4 py-10 sm:px-6">
+        <Card className="w-full">
+          <CardHeader>
+            <CardTitle className="text-2xl tracking-tight">GetMyIp</CardTitle>
+            <CardDescription>
+              Your public IPv4 and IPv6 addresses, looked up from this browser.
+            </CardDescription>
+          </CardHeader>
+
+          <CardPanel className="flex flex-col gap-3">
+            <IpFamilyRow
+              family="ipv4"
+              onRetry={() => void loadOne("ipv4")}
+              state={state.ipv4}
+            />
+            <IpFamilyRow
+              family="ipv6"
+              onRetry={() => void loadOne("ipv6")}
+              state={state.ipv6}
+            />
+
+            <Alert variant="info" className="mt-1">
+              <InfoIcon />
+              <AlertTitle>About IPv6</AlertTitle>
+              <AlertDescription>
+                <p>
+                  IPv6 may be missing when your network, ISP, or browser path
+                  only supports IPv4. That is normal.
+                </p>
+              </AlertDescription>
+            </Alert>
+          </CardPanel>
+
+          <CardFooter className="justify-between gap-3">
+            <p className="text-muted-foreground text-xs">
+              Lookups use ipify, Cloudflare trace, and icanhazip.
+            </p>
+            <Button
+              loading={refreshing}
+              onClick={() => void loadAll()}
+              size="sm"
+              variant="outline"
+            >
+              <RefreshCwIcon />
+              Refresh
+            </Button>
+          </CardFooter>
+        </Card>
+      </main>
+    </div>
+  )
+}
