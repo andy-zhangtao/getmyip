@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react"
 import { CheckIcon, CopyIcon, RefreshCwIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { IpAddressReveal } from "@/components/IpAddressReveal"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import {
   formatOrg,
@@ -34,7 +36,7 @@ function GeoLines({ state }: { state: Extract<IpLookupResult, { status: "ok" }> 
   const geo = state.geo
   if (geo === "loading") {
     return (
-      <div className="flex items-center gap-2 text-muted-foreground text-xs">
+      <div className="flex items-center gap-2 text-muted-foreground text-xs gmip-geo-in">
         <Spinner className="size-3.5" />
         <span>Looking up location…</span>
       </div>
@@ -42,7 +44,7 @@ function GeoLines({ state }: { state: Extract<IpLookupResult, { status: "ok" }> 
   }
   if (geo.status !== "ok") {
     return (
-      <p className="text-muted-foreground text-xs leading-relaxed">
+      <p className="text-muted-foreground text-xs leading-relaxed gmip-geo-in">
         {geo.status === "unavailable"
           ? geo.message
           : `Location unavailable (${geo.message})`}
@@ -53,13 +55,19 @@ function GeoLines({ state }: { state: Extract<IpLookupResult, { status: "ok" }> 
   return (
     <dl className="grid gap-1 text-xs leading-relaxed text-muted-foreground">
       {geo.info.location ? (
-        <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+        <div
+          className="flex flex-wrap gap-x-2 gap-y-0.5 gmip-geo-in"
+          style={{ "--gmip-geo-delay": "40ms" } as CSSProperties}
+        >
           <dt className="shrink-0 font-medium text-foreground/70">Location</dt>
           <dd className="min-w-0 text-foreground/80">{geo.info.location}</dd>
         </div>
       ) : null}
       {org ? (
-        <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+        <div
+          className="flex flex-wrap gap-x-2 gap-y-0.5 gmip-geo-in"
+          style={{ "--gmip-geo-delay": "120ms" } as CSSProperties}
+        >
           <dt className="shrink-0 font-medium text-foreground/70">Organization</dt>
           <dd className="min-w-0 text-foreground/80">
             {org}
@@ -77,10 +85,12 @@ export function IpFamilyRow({
   family,
   state,
   onRetry,
+  enterDelayMs = 0,
 }: {
   family: IpFamily
   state: LoadState
   onRetry: () => void
+  enterDelayMs?: number
 }) {
   const { copyToClipboard, isCopied } = useCopyToClipboard()
   const address = state !== "loading" && state.status === "ok" ? state.address : null
@@ -91,16 +101,26 @@ export function IpFamilyRow({
         ? null
         : state.message
 
+  const badgeKey =
+    state === "loading"
+      ? "loading"
+      : state.status === "ok"
+        ? "ok"
+        : state.status
+
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-xl border bg-background/60 px-4 py-4 sm:px-5",
+        "gmip-enter flex flex-col gap-3 rounded-xl border bg-background/60 px-4 py-4 sm:px-5",
       )}
+      style={{ "--gmip-delay": `${enterDelayMs}ms` } as CSSProperties}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <p className="font-medium text-sm tracking-wide">{LABELS[family]}</p>
-          {statusBadge(state)}
+          <span key={badgeKey} className="gmip-badge-swap inline-flex">
+            {statusBadge(state)}
+          </span>
         </div>
         <div className="flex items-center gap-1.5">
           {address ? (
@@ -137,9 +157,7 @@ export function IpFamilyRow({
           </div>
         ) : address && state.status === "ok" ? (
           <>
-            <p className="break-all font-mono text-lg sm:text-xl tracking-tight text-foreground">
-              {address}
-            </p>
+            <IpAddressReveal address={address} />
             <GeoLines state={state} />
           </>
         ) : (

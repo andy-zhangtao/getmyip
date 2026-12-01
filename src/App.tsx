@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useState, type CSSProperties } from "react"
 import {
   Alert,
   AlertDescription,
@@ -76,10 +76,18 @@ export default function App() {
       />
 
       <main className="relative mx-auto flex min-h-svh w-full max-w-xl flex-col justify-center px-4 py-10 sm:px-6">
-        <Card className="w-full">
+        <Card className="w-full overflow-hidden">
           <CardHeader>
-            <CardTitle className="text-2xl tracking-tight">GetMyIp</CardTitle>
-            <CardDescription>
+            <CardTitle
+              className="gmip-enter text-2xl tracking-tight"
+              style={{ "--gmip-delay": "0ms" } as CSSProperties}
+            >
+              GetMyIp
+            </CardTitle>
+            <CardDescription
+              className="gmip-enter"
+              style={{ "--gmip-delay": "70ms" } as CSSProperties}
+            >
               Your public IPv4 and IPv6 addresses, with location and network
               owner, looked up from this browser.
             </CardDescription>
@@ -87,17 +95,23 @@ export default function App() {
 
           <CardPanel className="flex flex-col gap-3">
             <IpFamilyRow
+              enterDelayMs={140}
               family="ipv4"
               onRetry={() => void loadOne("ipv4")}
               state={state.ipv4}
             />
             <IpFamilyRow
+              enterDelayMs={210}
               family="ipv6"
               onRetry={() => void loadOne("ipv6")}
               state={state.ipv6}
             />
 
-            <Alert variant="info" className="mt-1">
+            <Alert
+              variant="info"
+              className="gmip-enter mt-1"
+              style={{ "--gmip-delay": "280ms" } as CSSProperties}
+            >
               <InfoIcon />
               <AlertTitle>About IPv6</AlertTitle>
               <AlertDescription>
@@ -109,7 +123,10 @@ export default function App() {
             </Alert>
           </CardPanel>
 
-          <CardFooter className="justify-between gap-3">
+          <CardFooter
+            className="gmip-enter justify-between gap-3"
+            style={{ "--gmip-delay": "320ms" } as CSSProperties}
+          >
             <p className="text-muted-foreground text-xs">
               IP + geo via same-origin APIs on this host (openss HK).
             </p>
