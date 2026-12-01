@@ -279,32 +279,32 @@
   .gmip-ambient-mesh {
     background:
       radial-gradient(
-        42% 36% at 18% 22%,
-        color-mix(in srgb, var(--color-stone-300) 55%, transparent) 0%,
-        transparent 70%
-      ),
-      radial-gradient(
-        48% 40% at 82% 18%,
-        color-mix(in srgb, var(--color-slate-300) 45%, transparent) 0%,
+        46% 40% at 16% 20%,
+        color-mix(in srgb, var(--color-stone-400) 38%, transparent) 0%,
         transparent 72%
       ),
       radial-gradient(
-        50% 44% at 62% 78%,
-        color-mix(in srgb, var(--color-neutral-300) 40%, transparent) 0%,
+        52% 44% at 86% 14%,
+        color-mix(in srgb, var(--color-slate-400) 32%, transparent) 0%,
         transparent 74%
       ),
       radial-gradient(
-        36% 32% at 12% 72%,
-        color-mix(in srgb, var(--color-stone-200) 50%, transparent) 0%,
-        transparent 68%
+        54% 46% at 58% 82%,
+        color-mix(in srgb, var(--color-neutral-400) 28%, transparent) 0%,
+        transparent 76%
+      ),
+      radial-gradient(
+        40% 36% at 10% 74%,
+        color-mix(in srgb, var(--color-stone-300) 42%, transparent) 0%,
+        transparent 70%
       );
-    filter: saturate(0.92);
+    filter: saturate(0.88) contrast(1.02);
     animation: gmip-mesh-drift 48s ease-in-out infinite alternate;
     will-change: transform;
   }
 
   .gmip-ambient-grid {
-    opacity: 0.28;
+    opacity: 0.22;
     background-image:
       linear-gradient(
         to right,
