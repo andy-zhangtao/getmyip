@@ -17,7 +17,8 @@ import { IpFamilyRow } from "@/components/IpFamilyRow"
 import {
   type IpFamily,
   type IpLookupResult,
-  lookupPublicIps,
+  lookupFamily,
+  lookupPublicIpsProgressive,
 } from "@/lib/ip"
 import { InfoIcon, RefreshCwIcon } from "lucide-react"
 
@@ -41,8 +42,12 @@ export default function App() {
     setRefreshing(true)
     setState(initialState)
     try {
-      const result = await lookupPublicIps()
-      setState(result)
+      await lookupPublicIpsProgressive({
+        onIpv4: (result) =>
+          setState((prev) => ({ ...prev, ipv4: result })),
+        onIpv6: (result) =>
+          setState((prev) => ({ ...prev, ipv6: result })),
+      })
     } finally {
       setRefreshing(false)
     }
@@ -50,8 +55,9 @@ export default function App() {
 
   const loadOne = useCallback(async (family: IpFamily) => {
     setState((prev) => ({ ...prev, [family]: "loading" }))
-    const result = await lookupPublicIps()
-    setState((prev) => ({ ...prev, [family]: result[family] }))
+    await lookupFamily(family, (result) => {
+      setState((prev) => ({ ...prev, [family]: result }))
+    })
   }, [])
 
   useEffect(() => {
@@ -74,7 +80,8 @@ export default function App() {
           <CardHeader>
             <CardTitle className="text-2xl tracking-tight">GetMyIp</CardTitle>
             <CardDescription>
-              Your public IPv4 and IPv6 addresses, looked up from this browser.
+              Your public IPv4 and IPv6 addresses, with location and network
+              owner, looked up from this browser.
             </CardDescription>
           </CardHeader>
 
@@ -104,7 +111,7 @@ export default function App() {
 
           <CardFooter className="justify-between gap-3">
             <p className="text-muted-foreground text-xs">
-              Lookups use same-origin echoes on this host (openss HK).
+              IP + geo via same-origin APIs on this host (openss HK).
             </p>
             <Button
               loading={refreshing}

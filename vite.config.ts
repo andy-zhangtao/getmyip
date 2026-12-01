@@ -18,10 +18,11 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     proxy: {
-      // Local dev: forward IP echoes to production HK node
+      // Local dev: forward IP echoes + geo to production HK node
       "/api/ip": "https://ip.openss.cc",
       "/api/ipv4": "https://ip.openss.cc",
       "/api/ipv6": "https://ip.openss.cc",
+      "/api/geo": "https://ip.openss.cc",
     },
   },
 })
