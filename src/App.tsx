@@ -13,6 +13,7 @@ import {
   CardPanel,
   CardTitle,
 } from "@/components/ui/card"
+import { AmbientBackground } from "@/components/AmbientBackground"
 import { IpFamilyRow } from "@/components/IpFamilyRow"
 import {
   type IpFamily,
@@ -66,17 +67,10 @@ export default function App() {
 
   return (
     <div className="relative min-h-svh overflow-hidden bg-background">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--color-neutral-200)_0%,_transparent_55%),linear-gradient(180deg,_var(--color-neutral-50),_var(--background))]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"
-      />
+      <AmbientBackground />
 
-      <main className="relative mx-auto flex min-h-svh w-full max-w-xl flex-col justify-center px-4 py-10 sm:px-6">
-        <Card className="w-full overflow-hidden">
+      <main className="relative z-10 mx-auto flex min-h-svh w-full max-w-xl flex-col justify-center px-4 py-10 sm:px-6">
+        <Card className="w-full overflow-hidden bg-card/90 shadow-sm backdrop-blur-[2px]">
           <CardHeader>
             <CardTitle
               className="gmip-enter text-2xl tracking-tight"
