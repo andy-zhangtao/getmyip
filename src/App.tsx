@@ -104,7 +104,7 @@ export default function App() {
 
           <CardFooter className="justify-between gap-3">
             <p className="text-muted-foreground text-xs">
-              Lookups use ipify, Cloudflare trace, and icanhazip.
+              Lookups use same-origin echoes on this host (openss HK).
             </p>
             <Button
               loading={refreshing}

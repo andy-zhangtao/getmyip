@@ -10,6 +10,21 @@ const IPV4_RE =
 const IPV6_RE =
   /^(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}$|^(?:[0-9a-fA-F]{0,4}:){1,7}:$|^:(?::[0-9a-fA-F]{0,4}){1,7}$/
 
+/** Same-origin echoes on ip.openss.cc (HK OpenResty). No third-party CDNs. */
+export const IP_ECHO = {
+  ipv4Json: "/api/ipv4.json",
+  ipv4Text: "/api/ipv4",
+  ipv6Json: "/api/ipv6.json",
+  ipv6Text: "/api/ipv6",
+  anyJson: "/api/ip.json",
+  anyText: "/api/ip",
+  /**
+   * Dual-stack sibling on openss.cc (has AAAA). Used only as an IPv6 attempt when
+   * the browser can reach the HK node over IPv6. Same machine as ip.openss.cc.
+   */
+  openssIpv6Json: "https://openss.cc/__getmyip/ipv6.json",
+} as const
+
 export function isIpv4(value: string): boolean {
   return IPV4_RE.test(value.trim())
 }
@@ -42,21 +57,17 @@ async function fetchJsonIp(url: string): Promise<string> {
   return data.ip.trim()
 }
 
-function parseCloudflareTrace(body: string): string | null {
-  const line = body.split("\n").find((entry) => entry.startsWith("ip="))
-  return line ? line.slice(3).trim() : null
-}
-
 async function lookupIpv4(): Promise<IpLookupResult> {
   const attempts: Array<() => Promise<string>> = [
-    () => fetchJsonIp("https://api4.ipify.org?format=json"),
+    () => fetchJsonIp(IP_ECHO.ipv4Json),
+    () => fetchText(IP_ECHO.ipv4Text),
     async () => {
-      const body = await fetchText("https://1.1.1.1/cdn-cgi/trace")
-      const ip = parseCloudflareTrace(body)
-      if (!ip) throw new Error("No ip in Cloudflare trace")
-      return ip
+      const address = await fetchJsonIp(IP_ECHO.anyJson)
+      if (!isIpv4(address)) {
+        throw new Error(`Expected IPv4, got ${address}`)
+      }
+      return address
     },
-    () => fetchText("https://ipv4.icanhazip.com"),
   ]
 
   const errors: string[] = []
@@ -81,16 +92,9 @@ async function lookupIpv4(): Promise<IpLookupResult> {
 
 async function lookupIpv6(): Promise<IpLookupResult> {
   const attempts: Array<() => Promise<string>> = [
-    () => fetchJsonIp("https://api6.ipify.org?format=json"),
-    () => fetchText("https://ipv6.icanhazip.com"),
-    async () => {
-      // api64 returns IPv6 when available, otherwise IPv4
-      const address = await fetchJsonIp("https://api64.ipify.org?format=json")
-      if (isIpv4(address)) {
-        throw new Error("NO_IPV6")
-      }
-      return address
-    },
+    () => fetchJsonIp(IP_ECHO.ipv6Json),
+    () => fetchText(IP_ECHO.ipv6Text),
+    () => fetchJsonIp(IP_ECHO.openssIpv6Json),
   ]
 
   const errors: string[] = []
@@ -103,19 +107,11 @@ async function lookupIpv6(): Promise<IpLookupResult> {
       }
       return { status: "ok", address }
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      if (message === "NO_IPV6") {
-        return {
-          status: "unavailable",
-          message:
-            "No public IPv6 address detected for this client or network.",
-        }
-      }
-      errors.push(message)
+      errors.push(error instanceof Error ? error.message : String(error))
     }
   }
 
-  // Browser/network often has no IPv6 path — treat failed dual lookups as unavailable
+  // Same-origin A-only DNS + no IPv6 path → treat as unavailable, not a hard error
   const looksUnavailable = errors.every(
     (message) =>
       /failed to fetch|networkerror|load failed|ERR_|HTTP 4\d\d/i.test(
