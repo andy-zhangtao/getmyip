@@ -265,74 +265,55 @@
     transition: opacity 220ms ease-out, transform 220ms ease-out;
   }
 
-  /* --- ambient background (slower than UI reveals) --- */
+  /* --- Hokusai-inspired SVG atmosphere (original vectors) --- */
   .gmip-ambient-base {
-    background:
-      linear-gradient(
-        165deg,
-        color-mix(in srgb, var(--color-neutral-100) 88%, var(--color-stone-200)) 0%,
-        var(--background) 48%,
-        color-mix(in srgb, var(--background) 92%, var(--color-slate-200)) 100%
-      );
+    background: #c5d5e2;
   }
 
-  .gmip-ambient-mesh {
-    background:
-      radial-gradient(
-        46% 40% at 16% 20%,
-        color-mix(in srgb, var(--color-stone-400) 38%, transparent) 0%,
-        transparent 72%
-      ),
-      radial-gradient(
-        52% 44% at 86% 14%,
-        color-mix(in srgb, var(--color-slate-400) 32%, transparent) 0%,
-        transparent 74%
-      ),
-      radial-gradient(
-        54% 46% at 58% 82%,
-        color-mix(in srgb, var(--color-neutral-400) 28%, transparent) 0%,
-        transparent 76%
-      ),
-      radial-gradient(
-        40% 36% at 10% 74%,
-        color-mix(in srgb, var(--color-stone-300) 42%, transparent) 0%,
-        transparent 70%
-      );
-    filter: saturate(0.88) contrast(1.02);
-    animation: gmip-mesh-drift 48s ease-in-out infinite alternate;
+  .gmip-wave-svg {
+    opacity: 1;
+  }
+
+  .gmip-wave-main {
+    transform-origin: 30% 60%;
+    animation: gmip-wave-swell 36s ease-in-out infinite alternate;
     will-change: transform;
   }
 
-  .gmip-ambient-grid {
-    opacity: 0.22;
-    background-image:
-      linear-gradient(
-        to right,
-        color-mix(in srgb, var(--foreground) 8%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in srgb, var(--foreground) 8%, transparent) 1px,
-        transparent 1px
-      );
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 42%, black 20%, transparent 78%);
-    animation: gmip-grid-drift 64s linear infinite;
-    will-change: background-position;
+  .gmip-wave-far {
+    animation: gmip-wave-drift 52s ease-in-out infinite alternate;
+    will-change: transform;
   }
 
-  .gmip-ambient-noise {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-    background-size: 180px 180px;
-    mix-blend-mode: multiply;
+  .gmip-wave-foam {
+    transform-origin: 28% 35%;
+    animation: gmip-foam-breathe 22s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+
+  .gmip-wave-curl {
+    animation: gmip-wave-drift 44s ease-in-out infinite alternate-reverse;
+    will-change: transform;
+  }
+
+  .gmip-wave-peak {
+    animation: gmip-peak-haze 40s ease-in-out infinite alternate;
+  }
+
+  .gmip-ambient-scrim {
+    background: radial-gradient(
+      ellipse 58% 52% at 50% 48%,
+      color-mix(in srgb, #f7f3ea 72%, transparent) 0%,
+      color-mix(in srgb, #f7f3ea 28%, transparent) 42%,
+      transparent 72%
+    );
   }
 
   .gmip-ambient-vignette {
     background: radial-gradient(
-      ellipse 75% 70% at 50% 45%,
-      transparent 35%,
-      color-mix(in srgb, var(--background) 55%, transparent) 100%
+      ellipse 80% 75% at 50% 45%,
+      transparent 30%,
+      color-mix(in srgb, #0c2740 28%, transparent) 100%
     );
   }
 }
@@ -372,21 +353,41 @@
   }
 }
 
-@keyframes gmip-mesh-drift {
+@keyframes gmip-wave-swell {
   from {
-    transform: translate3d(-2.5%, -1.5%, 0) scale(1.02);
+    transform: translate3d(-1.2%, 0.6%, 0) scale(1.01);
   }
   to {
-    transform: translate3d(2.5%, 2%, 0) scale(1.08);
+    transform: translate3d(1.4%, -0.8%, 0) scale(1.035);
   }
 }
 
-@keyframes gmip-grid-drift {
+@keyframes gmip-wave-drift {
   from {
-    background-position: 0 0;
+    transform: translate3d(-2%, 0, 0);
   }
   to {
-    background-position: 56px 28px;
+    transform: translate3d(2.4%, 0, 0);
+  }
+}
+
+@keyframes gmip-foam-breathe {
+  from {
+    transform: translate3d(-0.8%, 0.4%, 0) scale(0.985);
+    opacity: 0.92;
+  }
+  to {
+    transform: translate3d(1.2%, -0.6%, 0) scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes gmip-peak-haze {
+  from {
+    opacity: 0.42;
+  }
+  to {
+    opacity: 0.62;
   }
 }
 
@@ -404,9 +405,13 @@
     transition: none !important;
   }
 
-  .gmip-ambient-mesh,
-  .gmip-ambient-grid {
+  .gmip-wave-main,
+  .gmip-wave-far,
+  .gmip-wave-foam,
+  .gmip-wave-curl,
+  .gmip-wave-peak {
     animation: none !important;
     transform: none !important;
+    opacity: 1 !important;
   }
 }

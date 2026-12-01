@@ -70,7 +70,7 @@ export default function App() {
       <AmbientBackground />
 
       <main className="relative z-10 mx-auto flex min-h-svh w-full max-w-xl flex-col justify-center px-4 py-10 sm:px-6">
-        <Card className="w-full overflow-hidden bg-card/90 shadow-sm backdrop-blur-[2px]">
+        <Card className="w-full overflow-hidden border-border/70 bg-card/92 shadow-md/5 backdrop-blur-md">
           <CardHeader>
             <CardTitle
               className="gmip-enter text-2xl tracking-tight"
