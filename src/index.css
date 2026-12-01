@@ -242,3 +242,176 @@
     @apply font-sans antialiased;
     }
 }
+
+/* GetMyIp page motion — restraint over spectacle */
+@layer components {
+  .gmip-enter {
+    animation: gmip-enter 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--gmip-delay, 0ms);
+  }
+
+  .gmip-ip-char {
+    display: inline-block;
+    animation: gmip-ip-char 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--gmip-char-delay, 0ms);
+  }
+
+  .gmip-geo-in {
+    animation: gmip-geo-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--gmip-geo-delay, 0ms);
+  }
+
+  .gmip-badge-swap {
+    transition: opacity 220ms ease-out, transform 220ms ease-out;
+  }
+
+  /* --- Hokusai-inspired SVG atmosphere (original vectors) --- */
+  .gmip-ambient-base {
+    background: #c5d5e2;
+  }
+
+  .gmip-wave-svg {
+    opacity: 1;
+  }
+
+  .gmip-wave-main {
+    transform-origin: 30% 60%;
+    animation: gmip-wave-swell 36s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .gmip-wave-far {
+    animation: gmip-wave-drift 52s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .gmip-wave-foam {
+    transform-origin: 28% 35%;
+    animation: gmip-foam-breathe 22s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+
+  .gmip-wave-curl {
+    animation: gmip-wave-drift 44s ease-in-out infinite alternate-reverse;
+    will-change: transform;
+  }
+
+  .gmip-wave-peak {
+    animation: gmip-peak-haze 40s ease-in-out infinite alternate;
+  }
+
+  .gmip-ambient-scrim {
+    background: radial-gradient(
+      ellipse 58% 52% at 50% 48%,
+      color-mix(in srgb, #f7f3ea 72%, transparent) 0%,
+      color-mix(in srgb, #f7f3ea 28%, transparent) 42%,
+      transparent 72%
+    );
+  }
+
+  .gmip-ambient-vignette {
+    background: radial-gradient(
+      ellipse 80% 75% at 50% 45%,
+      transparent 30%,
+      color-mix(in srgb, #0c2740 28%, transparent) 100%
+    );
+  }
+}
+
+@keyframes gmip-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gmip-ip-char {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(0.18em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes gmip-geo-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gmip-wave-swell {
+  from {
+    transform: translate3d(-1.2%, 0.6%, 0) scale(1.01);
+  }
+  to {
+    transform: translate3d(1.4%, -0.8%, 0) scale(1.035);
+  }
+}
+
+@keyframes gmip-wave-drift {
+  from {
+    transform: translate3d(-2%, 0, 0);
+  }
+  to {
+    transform: translate3d(2.4%, 0, 0);
+  }
+}
+
+@keyframes gmip-foam-breathe {
+  from {
+    transform: translate3d(-0.8%, 0.4%, 0) scale(0.985);
+    opacity: 0.92;
+  }
+  to {
+    transform: translate3d(1.2%, -0.6%, 0) scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes gmip-peak-haze {
+  from {
+    opacity: 0.42;
+  }
+  to {
+    opacity: 0.62;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gmip-enter,
+  .gmip-ip-char,
+  .gmip-geo-in {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .gmip-badge-swap {
+    transition: none !important;
+  }
+
+  .gmip-wave-main,
+  .gmip-wave-far,
+  .gmip-wave-foam,
+  .gmip-wave-curl,
+  .gmip-wave-peak {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
